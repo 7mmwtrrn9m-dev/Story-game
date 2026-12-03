@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171311">
+  <title>Архив 37 — Детективное расследование</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A<span>37</span></div>
+      <div>
+        <div class="brand-title">Частное расследование</div>
+        <div class="brand-subtitle">Лондон · 1895</div>
+      </div>
+    </div>
+    <div class="top-status">
+      <span class="status-dot"></span>
+      <span id="statusText">Дело открыто</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="case-label">Дело № 037</div>
+      <h1>Архив<br><em>37</em></h1>
+      <p class="sidebar-intro">Некоторые тайны хранят не для того, чтобы их скрыть.</p>
+
+      <div class="sidebar-rule"></div>
+
+      <div class="progress-label">
+        <span>Ход расследования</span>
+        <span id="progressText">0 / 12</span>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+
+      <nav id="chapterNav" class="chapter-nav"></nav>
+
+      <button class="sidebar-button" id="journalButton">
+        <span>Журнал улик</span>
+        <span class="button-arrow">↗</span>
+      </button>
+
+      <button class="sidebar-button secondary" id="restartButton">
+        Начать заново
+      </button>
+
+      <div class="sidebar-footer">
+        <span>Личное дело</span>
+        <span>Секретно</span>
+      </div>
+    </aside>
+
+    <section class="main-panel">
+      <div class="scene-heading">
+        <div>
+          <div class="eyebrow" id="chapterEyebrow">Входящее письмо</div>
+          <h2 id="chapterTitle">Письмо без отправителя</h2>
+        </div>
+        <div class="chapter-number" id="chapterNumber">I <span>/ V</span></div>
+      </div>
+
+      <div class="scene-art" id="sceneArt">
+        <div class="art-glow"></div>
+        <div class="art-window"></div>
+        <div class="art-desk"></div>
+        <div class="art-letter">
+          <div class="letter-seal">A</div>
+          <div class="letter-lines"></div>
+          <div class="letter-lines short"></div>
+          <div class="letter-lines"></div>
+          <div class="letter-lines medium"></div>
+        </div>
+        <div class="art-caption" id="artCaption">Входящее письмо · 17 октября 1895</div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-label">Материалы дела</div>
+        <p id="storyText"></p>
+        <p id="storyExtra" class="story-extra"></p>
+      </div>
+
+      <div class="evidence-heading">
+        <div>
+          <div class="eyebrow">Работа детектива</div>
+          <h3>Улики и задания</h3>
+        </div>
+        <span class="small-counter" id="chapterProgress">0 / 3</span>
+      </div>
+
+      <div id="puzzleList" class="puzzle-list"></div>
+
+      <div id="chapterFooter" class="chapter-footer hidden">
+        <div class="footer-seal">✓</div>
+        <div>
+          <h3>Глава завершена</h3>
+          <p>Все материалы этой главы изучены. Можно продолжать расследование.</p>
+        </div>
+        <button id="nextChapterButton" class="primary-button">Следующая глава →</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+      <div class="modal-topline">
+        <span class="eyebrow" id="modalEyebrow">Материал дела</span>
+        <span class="modal-number" id="modalNumber">01</span>
+      </div>
+      <h2 id="modalTitle"></h2>
+      <div id="modalContent" class="modal-content"></div>
+      <div id="modalFeedback" class="feedback" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button id="hintButton" class="text-button">Подсказка</button>
+        <button id="checkButton" class="primary-button">Проверить</button>
+      </div>
+      <div id="hintPanel" class="hint-panel hidden"></div>
+    </div>
+  </div>
+
+  <div id="journalModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="journalBackdrop"></div>
+    <div class="modal-card journal-card">
+      <button class="modal-close" id="journalClose" aria-label="Закрыть">×</button>
+      <div class="eyebrow">Личные записи детектива</div>
+      <h2>Журнал улик</h2>
+      <p class="journal-intro">Все подтверждённые находки расследования.</p>
+      <div id="journalEntries" class="journal-entries"></div>
+    </div>
+  </div>
+
+  <div id="ending" class="ending hidden">
+    <div class="ending-inner">
+      <div class="ending-symbol">A</div>
+      <div class="eyebrow">Дело закрыто</div>
+      <h2>Архив<br><em>найден</em></h2>
+      <div class="ending-divider"></div>
+      <p id="endingText"></p>
+      <div class="ending-letter">
+        <div class="letter-top">Личное письмо</div>
+        <p id="endingLetter"></p>
+      </div>
+      <button id="endingRestart" class="primary-button">Перечитать расследование</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
