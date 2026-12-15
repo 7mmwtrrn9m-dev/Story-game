@@ -87,6 +87,7 @@
     foundArtifacts.add(id);
     try { window.localStorage.setItem(storageKey, JSON.stringify([...foundArtifacts])); } catch (_) {}
     renderArtifactCollection();
+    showOverlay(ui.artifactsOverlay);
     showArtifact(id);
   }
 
