@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="520" viewBox="0 0 360 520">
+<filter id="leather"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="8"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .32"/></feComponentTransfer></filter>
+<rect width="360" height="520" fill="#54272d"/><rect width="360" height="520" filter="url(#leather)" opacity=".45"/>
+<g fill="none" stroke="#d4aa83" opacity=".13"><path d="M12 0 C22 90 2 160 15 260 S4 430 13 520M345 0 C333 90 356 170 342 260 S356 430 346 520"/><path d="M0 16 Q180 7 360 18M0 503 Q180 514 360 500"/></g>
+<g fill="#1c0c10" opacity=".13"><circle cx="56" cy="104" r="2"/><circle cx="288" cy="178" r="1.5"/><circle cx="133" cy="390" r="2.2"/><circle cx="312" cy="448" r="1.4"/></g>
+</svg>
