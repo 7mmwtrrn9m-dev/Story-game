@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+<path d="M91 22 L153 18 L158 153 L123 132 L89 155Z" fill="#30231e" opacity=".2" transform="translate(4 5)"/>
+<path d="M84 17 L146 13 L151 148 L117 127 L82 150Z" fill="#75434a" stroke="#b99b70" stroke-width="2"/>
+<path d="M95 27 L135 25 L139 122 L117 108 L94 124Z" fill="none" stroke="#d3b98d" stroke-width="1" opacity=".7"/>
+<path d="M115 48 C101 62 105 81 117 90 C129 78 132 62 115 48Z" fill="#d2b88b" opacity=".75"/>
+</svg>
