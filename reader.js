@@ -218,11 +218,16 @@
     const item = data[kind];
     if (!item) return;
     ui.artifactDetail.replaceChildren();
+    const illustration = document.createElement("img");
+    illustration.className = "artifact-illustration";
+    illustration.alt = "";
+    illustration.src = kind === "flower" ? "assets/pressed-flower.svg" :
+      kind === "note" ? "assets/folded-letter.svg" : "assets/ribbon-bookmark.svg";
     const heading = document.createElement("h3");
     heading.textContent = item.title;
     const paragraph = document.createElement("p");
     paragraph.textContent = item.text;
-    ui.artifactDetail.append(heading, paragraph);
+    ui.artifactDetail.append(illustration, heading, paragraph);
     ui.artifactDetail.classList.remove("hidden");
     ui.artifactDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
