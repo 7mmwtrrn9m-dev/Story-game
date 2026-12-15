@@ -118,9 +118,37 @@
         <div class="drawer-eyebrow">ПОСЛЕДНЯЯ СТРАНИЦА</div>
         <h2>Конец.</h2>
         <p>Книга закрывается. Но это не значит, что она перестаёт быть чьей-то историей.</p>
-        <button class="open-book" id="readAgain">Перечитать</button>
+        <button class="open-book" id="openLetter">Открыть последнее письмо <span>→</span></button>
+        <button class="text-button" id="readAgain">Перечитать книгу</button>
         <button class="text-button" id="closeEnd">Остаться здесь</button>
       </div>
+    </div>
+
+    <div class="overlay hidden letter-overlay" id="letterOverlay">
+      <section class="letter-experience" aria-label="Последнее письмо">
+        <button class="close-button" data-close="letterOverlay" aria-label="Закрыть письмо">×</button>
+        <div class="drawer-eyebrow">ПОСЛЕДНЯЯ НАХОДКА</div>
+        <h2>То, что осталось между строк</h2>
+        <p class="letter-instruction">Печать можно открыть. Внутри — письмо, которое слишком долго ждало своего читателя.</p>
+        <button class="letter-envelope" id="letterEnvelope" type="button" aria-label="Нажать и открыть запечатанный конверт">
+          <span class="envelope-back"></span>
+          <span class="envelope-letter-edge"></span>
+          <span class="envelope-flap"></span>
+          <span class="envelope-front"></span>
+          <span class="wax-seal">✦</span>
+          <span class="envelope-caption">НЕ ОТПРАВЛЕНО</span>
+        </button>
+        <article class="letter-paper hidden" id="letterPaper">
+          <div class="letter-date">НА ПОСЛЕДНЕЙ СТРАНИЦЕ</div>
+          <p>Я долго думал, стоит ли оставлять это письмо. Наверное, потому что некоторые слова становятся особенно трудными, когда понимаешь: их нельзя использовать как обещание за двоих.</p>
+          <p>Я не хочу, чтобы мы пытались вернуться в тот день, когда всё казалось простым. Мы уже не те люди. И, может быть, нам не нужно снова становиться ими.</p>
+          <p>Но если однажды ты тоже захочешь, я бы хотел попробовать узнать тебя заново. Не торопить, не требовать прежней близости, не считать добрые слова доказательством того, что всё уже исправлено. Учиться быть рядом иначе — внимательнее к тому, что ты говоришь, и к тому, о чём молчишь.</p>
+          <p>Я не прошу ответа на это письмо. Оно не долг и не просьба принять решение. Просто мне важно было оставить здесь одну мысль: иногда не хочется искать другую историю. Хочется научиться писать эту по-новому — если однажды оба возьмут в руки перо.</p>
+          <p class="letter-signature">Тот, кто дочитал до конца.</p>
+          <div class="letter-postscript">P. S. У хорошей истории не всегда есть готовая последняя страница.</div>
+        </article>
+        <p class="letter-afterword">Конверт можно закрыть. Слова останутся.</p>
+      </section>
     </div>
   </main>
   <script src="script.js"></script>
