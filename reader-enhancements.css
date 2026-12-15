@@ -726,3 +726,36 @@ body {
     animation: none !important;
   }
 }
+
+/* Fourth narrative layer: physical clues discovered inside the book. */
+.artifact-menu-button { position: relative; }
+.artifact-menu-button span {
+  position: absolute; right: -5px; bottom: -5px;
+  min-width: 22px; padding: 2px 4px; border-radius: 10px;
+  color: #ead9b9; background: #59343a; border: 1px solid rgba(218,184,139,.45);
+  font: 8px "PT Serif", serif; letter-spacing: .02em;
+}
+.inline-artifact {
+  display: flex; align-items: center; gap: 9px;
+  width: fit-content; max-width: 100%; margin: 18px auto 28px;
+  padding: 8px 13px; border: 1px dashed rgba(125,91,57,.48);
+  border-radius: 3px; background: rgba(179,145,98,.12);
+  color: #755c42; cursor: pointer; text-align: left;
+  transition: background .25s, transform .25s, box-shadow .25s;
+}
+.inline-artifact:hover { transform: translateY(-2px); background: rgba(179,145,98,.2); box-shadow: 0 5px 13px rgba(70,49,29,.1); }
+.artifact-spark { font-size: 19px; color: #946e45; }
+.artifact-hint { font: italic 12px "PT Serif", serif; }
+.inline-artifact.collected { opacity: .7; }
+.artifact-count-label { margin: 18px 0 12px; color: #c9b18b; font: 9px "PT Serif",serif; letter-spacing: .18em; }
+.artifact-collection { display: grid; gap: 8px; }
+.artifact-card.undiscovered { opacity: .42; cursor: default; filter: grayscale(1); }
+.artifact-card.discovered { border-color: rgba(201,170,126,.38); }
+.artifact-card .artifact-state { margin-left: auto; color: #c9aa7e; font-size: 18px; }
+.artifact-eyebrow { margin-bottom: 8px; color: #8d7455; font: 9px "PT Serif",serif; letter-spacing: .14em; text-transform: uppercase; }
+.artifact-detail h3 { margin: 0 0 10px; color: #ead8b8; font: 25px "Cormorant Garamond",serif; }
+.artifact-detail p { color: #d3c3a9; font: 14px/1.75 "PT Serif",serif; }
+@media (max-width: 600px) {
+  .inline-artifact { margin: 14px auto 22px; padding: 8px 10px; }
+  .artifact-hint { font-size: 11px; }
+}
