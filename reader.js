@@ -19,7 +19,7 @@
     counter: $("chapterCounter"), progress: $("progressBar"),
     prev: $("previousButton"), next: $("nextButton"), nextText: $("nextTextButton"),
     back: $("backToCover"), contents: $("contentsButton"),
-    artifacts: $("artifactsButton"), contentsOverlay: $("contentsOverlay"),
+    artifacts: $("artifactsButton"), artifactCollection: $("artifactCollection"), artifactCountLabel: $("artifactCountLabel"), artifactsCount: $("artifactsCount"), contentsOverlay: $("contentsOverlay"),
     artifactsOverlay: $("artifactsOverlay"), noteOverlay: $("noteOverlay"),
     endOverlay: $("endOverlay"), contentsList: $("contentsList"),
     artifactDetail: $("artifactDetail"), noteDetail: $("noteDetail"),
@@ -35,6 +35,60 @@
   let suppressClickUntil = 0;
 
   const pad = (n) => String(n).padStart(2, "0");
+
+  const artifactCatalog = {
+    flower: { title: "Засушенный цветок", subtitle: "Первый след · 14 октября 1989", image: "assets/pressed-flower.svg", description: "Белый полевой цветок, прижатый между страницами. Рядом сохранилась узкая полоска бумаги с датой — 14 октября 1989 года. На обороте едва заметная буква: «М». Похоже, этот цветок положили сюда в день, когда книга впервые стала чьей-то личной историей." },
+    note: { title: "Сложенная записка", subtitle: "Слова, оставленные не на полях", image: "assets/folded-letter.svg", description: "На внутреннем сгибе проступает подпись: Марта. «Я оставила тебе эту книгу не для того, чтобы ты согласился со мной. Просто дочитай её. Я не умею закончить этот разговор одним письмом». Бумага сложена так, будто её много раз открывали и снова убирали." },
+    ticket: { title: "Старый билет в кино", subtitle: "Два места рядом · октябрь 1989", image: "assets/ticket-stub.svg", description: "Два соседних места в небольшом кинотеатре. На обороте другим почерком написано: «В следующий раз фильм выбираешь ты». Подпись — Антон. Теперь понятно, что второй читатель не просто отвечал на полях: у этой книги была общая история с обоими." },
+    bookmark: { title: "Лента-закладка", subtitle: "Последняя отметка · два имени", image: "assets/ribbon-bookmark.svg", description: "К выцветшей ленте прикреплена тонкая бумажная полоска. На ней два имени: «Марта» и «Антон». Ниже — короткая строка: «Я дочитал. Если ты ещё хочешь — поговорим». Это не объясняет, чем всё закончилось. Но показывает, что однажды один из них всё-таки вернулся к разговору." }
+  };
+  const discoveries = [
+    { id: "flower", chapter: 0, after: 9 },
+    { id: "note", chapter: 10, after: 15 },
+    { id: "ticket", chapter: 15, after: 20 },
+    { id: "bookmark", chapter: 20, after: 8 }
+  ];
+  const storageKey = "pagesRememberFoundArtifacts";
+  let foundArtifacts = new Set();
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+    if (Array.isArray(saved)) foundArtifacts = new Set(saved.filter(id => artifactCatalog[id]));
+  } catch (_) {}
+  function updateArtifactCount() {
+    const count = foundArtifacts.size;
+    if (ui.artifactsCount) ui.artifactsCount.textContent = count + "/4";
+    if (ui.artifactCountLabel) ui.artifactCountLabel.textContent = count + " ИЗ 4 НАЙДЕНО";
+  }
+  function renderArtifactCollection() {
+    if (!ui.artifactCollection) return;
+    ui.artifactCollection.replaceChildren();
+    Object.entries(artifactCatalog).forEach(([id, item]) => {
+      const unlocked = foundArtifacts.has(id);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "artifact-card" + (unlocked ? " discovered" : " undiscovered");
+      button.disabled = !unlocked;
+      const img = document.createElement("img");
+      img.className = "artifact-thumb" + (id === "note" ? " letter" : id === "bookmark" ? " bookmark" : "");
+      img.src = item.image; img.alt = "";
+      const copy = document.createElement("span");
+      const title = document.createElement("b"); title.textContent = unlocked ? item.title : "Неизвестный предмет";
+      const small = document.createElement("small"); small.textContent = unlocked ? item.subtitle : "Найдите его между страницами";
+      copy.append(title, small);
+      const state = document.createElement("span"); state.className = "artifact-state"; state.textContent = unlocked ? "↗" : "· · ·";
+      button.append(img, copy, state);
+      if (unlocked) button.addEventListener("click", () => showArtifact(id));
+      ui.artifactCollection.append(button);
+    });
+    updateArtifactCount();
+  }
+  function collectArtifact(id) {
+    if (!artifactCatalog[id]) return;
+    foundArtifacts.add(id);
+    try { window.localStorage.setItem(storageKey, JSON.stringify([...foundArtifacts])); } catch (_) {}
+    renderArtifactCollection();
+    showArtifact(id);
+  }
 
   function safeText(value) {
     return String(value == null ? "" : value);
@@ -67,66 +121,66 @@
       if (!byAnchor.has(anchor)) byAnchor.set(anchor, []);
       byAnchor.get(anchor).push(note);
     });
-
+    const findsByAnchor = new Map();
+    discoveries.filter(item => item.chapter === current).forEach(item => {
+      if (!findsByAnchor.has(item.after)) findsByAnchor.set(item.after, []);
+      findsByAnchor.get(item.after).push(item);
+    });
     ui.body.replaceChildren();
     const paragraphs = Array.isArray(chapter.text) ? chapter.text : [];
     paragraphs.forEach((paragraph, index) => {
       const p = document.createElement("p");
       p.textContent = safeText(paragraph);
       ui.body.append(p);
-
-      (byAnchor.get(index) || []).forEach((note, noteIndex) => {
+      (byAnchor.get(index) || []).forEach((note) => {
         const group = document.createElement("button");
         group.type = "button";
-        group.className = "inline-note note-trigger" + (noteIndex % 2 ? " second" : "");
+        group.className = "inline-note note-trigger";
         group.setAttribute("aria-label", "Открыть диалог на полях");
-
         const first = document.createElement("span");
         first.className = "note-handwriting ink-first";
         first.textContent = safeText(note.text);
         group.append(first);
-
         if (note.reply) {
           const reply = document.createElement("span");
           reply.className = "note-reply ink-second";
           reply.textContent = safeText(note.reply);
           group.append(reply);
         }
-
         const hint = document.createElement("small");
         hint.textContent = "нажмите, чтобы прочитать";
         group.append(hint);
-
         group.addEventListener("click", () => {
           ui.noteDetail.replaceChildren();
           const heading = document.createElement("div");
           heading.className = "note-modal-mark";
           heading.textContent = "ДВА ЧИТАТЕЛЯ · ОДНА ИСТОРИЯ";
           ui.noteDetail.append(heading);
-
           const quote = document.createElement("blockquote");
           quote.className = "note-modal-first";
           quote.textContent = safeText(note.text);
           ui.noteDetail.append(quote);
-
           if (note.reply) {
             const answer = document.createElement("blockquote");
             answer.className = "note-modal-reply";
             answer.textContent = safeText(note.reply);
             ui.noteDetail.append(answer);
           }
-
-          const foot = document.createElement("p");
-          foot.className = "note-modal-foot";
-          foot.textContent = "Они спорили о героях. Постепенно начали говорить о себе.";
-          ui.noteDetail.append(foot);
           showOverlay(ui.noteOverlay);
         });
-
         ui.body.append(group);
       });
+      (findsByAnchor.get(index) || []).forEach((item) => {
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "inline-artifact" + (foundArtifacts.has(item.id) ? " collected" : "");
+        trigger.setAttribute("aria-label", "Найти предмет: " + artifactCatalog[item.id].title);
+        trigger.innerHTML = '<span class="artifact-spark">✧</span><span class="artifact-hint">' +
+          (foundArtifacts.has(item.id) ? "уже найдено" : "что-то осталось между страницами") + '</span>';
+        trigger.addEventListener("click", () => collectArtifact(item.id));
+        ui.body.append(trigger);
+      });
     });
-
     ui.notes.replaceChildren();
   }
 
@@ -204,33 +258,21 @@
   }
 
   function showArtifact(kind) {
-    const data = {
-      flower: {
-        title: "Засушенный цветок",
-        text: "Почти белые лепестки, тонкий стебель и хрупкая тень на бумаге. Его не стали приклеивать обратно: иногда бережность — это не возвращать вещь на прежнее место, а сохранить её такой, какой она осталась."
-      },
-      note: {
-        title: "Сложенная записка",
-        text: "Бумага пожелтела на сгибах. Чернила выцвели, но несколько строк всё ещё можно прочесть. Записка лежит отдельно от страниц, чтобы случайное движение не повредило её."
-      },
-      bookmark: {
-        title: "Закладка",
-        text: "Узкая полоска плотной бумаги оставила на странице едва заметный след. Она отмечает место, на котором кто-то остановился — возможно, ненадолго, а возможно, надолго."
-      }
-    };
-    const item = data[kind];
+    const item = artifactCatalog[kind];
     if (!item) return;
     ui.artifactDetail.replaceChildren();
     const illustration = document.createElement("img");
     illustration.className = "artifact-illustration";
     illustration.alt = "";
-    illustration.src = kind === "flower" ? "assets/pressed-flower.svg" :
-      kind === "note" ? "assets/folded-letter.svg" : "assets/ribbon-bookmark.svg";
+    illustration.src = item.image;
+    const eyebrow = document.createElement("div");
+    eyebrow.className = "artifact-eyebrow";
+    eyebrow.textContent = item.subtitle;
     const heading = document.createElement("h3");
     heading.textContent = item.title;
     const paragraph = document.createElement("p");
-    paragraph.textContent = item.text;
-    ui.artifactDetail.append(illustration, heading, paragraph);
+    paragraph.textContent = item.description;
+    ui.artifactDetail.append(illustration, eyebrow, heading, paragraph);
     ui.artifactDetail.classList.remove("hidden");
     ui.artifactDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -255,6 +297,7 @@
   ui.contents.addEventListener("click", () => showOverlay(ui.contentsOverlay));
   ui.artifacts.addEventListener("click", () => {
     ui.artifactDetail.classList.add("hidden");
+    renderArtifactCollection();
     showOverlay(ui.artifactsOverlay);
   });
   ui.readAgain.addEventListener("click", () => {
@@ -284,9 +327,6 @@
     });
   });
 
-  document.querySelectorAll("[data-artifact]").forEach((button) => {
-    button.addEventListener("click", () => showArtifact(button.getAttribute("data-artifact")));
-  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") hideAllOverlays();
@@ -325,6 +365,7 @@
     }
   }, true);
 
+  renderArtifactCollection();
   renderChapter();
   window.__bookReaderReady = true;
 })();
