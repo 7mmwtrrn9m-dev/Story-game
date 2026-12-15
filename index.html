@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211714">
+  <meta name="description" content="Пока страницы помнят — история, найденная между строк.">
+  <title>Пока страницы помнят</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Marck+Script&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main id="app">
+    <section class="cover-screen" id="cover">
+      <div class="cover-book">
+        <div class="cover-spine"></div>
+        <div class="cover-decoration top"></div>
+        <div class="cover-content">
+          <div class="cover-small">НАЙДЕННАЯ КНИГА · 1968</div>
+          <div class="cover-rule"></div>
+          <h1>Пока страницы<br>помнят</h1>
+          <p class="cover-subtitle">История о том, что остаётся<br>между строк</p>
+          <div class="cover-flower">✳</div>
+          <div class="cover-author">НЕИЗВЕСТНЫЙ АВТОР</div>
+          <div class="cover-rule bottom-rule"></div>
+        </div>
+        <div class="cover-corner corner-one"></div>
+        <div class="cover-corner corner-two"></div>
+      </div>
+      <p class="cover-caption">На некоторых страницах есть чужие записи.</p>
+      <button class="open-book" id="openBook">Открыть книгу <span>→</span></button>
+      <div class="cover-footer">БЕРЕЖНО ПЕРЕВОРАЧИВАЙТЕ СТРАНИЦЫ</div>
+    </section>
+
+    <section class="reader hidden" id="reader">
+      <header class="reader-header">
+        <button class="icon-button" id="contentsButton" aria-label="Оглавление">☷</button>
+        <div class="header-title">ПОКА СТРАНИЦЫ ПОМНЯТ</div>
+        <button class="icon-button" id="artifactsButton" aria-label="Предметы">✧</button>
+      </header>
+
+      <div class="reading-progress"><div id="progressBar"></div></div>
+
+      <div class="book-stage">
+        <button class="page-arrow left" id="previousButton" aria-label="Предыдущая глава">‹</button>
+        <article class="paper" id="paper">
+          <div class="paper-texture"></div>
+          <div class="paper-inner">
+            <div class="chapter-kicker" id="chapterKicker"></div>
+            <h2 id="chapterTitle"></h2>
+            <div class="ornament">❦</div>
+            <div class="chapter-body" id="chapterBody"></div>
+            <div class="margin-notes" id="marginNotes"></div>
+            <div class="paper-bottom">
+              <span>ПОКА СТРАНИЦЫ ПОМНЯТ</span>
+              <span id="pageNumber"></span>
+            </div>
+          </div>
+        </article>
+        <button class="page-arrow right" id="nextButton" aria-label="Следующая глава">›</button>
+      </div>
+
+      <footer class="reader-footer">
+        <button class="text-button" id="backToCover">Закрыть книгу</button>
+        <div class="chapter-counter" id="chapterCounter"></div>
+        <button class="text-button" id="nextTextButton">Далее →</button>
+      </footer>
+    </section>
+
+    <div class="overlay hidden" id="contentsOverlay">
+      <div class="drawer">
+        <button class="close-button" data-close="contentsOverlay">×</button>
+        <div class="drawer-eyebrow">СОДЕРЖАНИЕ</div>
+        <h2>Страницы</h2>
+        <div id="contentsList" class="contents-list"></div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="artifactsOverlay">
+      <div class="drawer artifact-drawer">
+        <button class="close-button" data-close="artifactsOverlay">×</button>
+        <div class="drawer-eyebrow">ТО, ЧТО ОСТАЛОСЬ ВНУТРИ</div>
+        <h2>Между страницами</h2>
+        <p class="drawer-intro">Некоторые вещи переживают тех, кому принадлежали.</p>
+        <button class="artifact-card" data-artifact="flower">
+          <span class="artifact-symbol">✿</span>
+          <span><b>Засушенный цветок</b><small>Тонкий стебель и почти белые лепестки.</small></span>
+          <span>→</span>
+        </button>
+        <button class="artifact-card" data-artifact="note">
+          <span class="artifact-symbol">✉</span>
+          <span><b>Сложенная записка</b><small>Несколько слов на старой бумаге.</small></span>
+          <span>→</span>
+        </button>
+        <button class="artifact-card" data-artifact="bookmark">
+          <span class="artifact-symbol">▤</span>
+          <span><b>Закладка</b><small>След от бумажной полоски.</small></span>
+          <span>→</span>
+        </button>
+        <div class="artifact-detail hidden" id="artifactDetail"></div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="noteOverlay">
+      <div class="note-modal">
+        <button class="close-button" data-close="noteOverlay">×</button>
+        <div class="drawer-eyebrow">НАЙДЕНО В КНИГЕ</div>
+        <div id="noteDetail"></div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="endOverlay">
+      <div class="end-card">
+        <div class="end-ornament">❦</div>
+        <div class="drawer-eyebrow">ПОСЛЕДНЯЯ СТРАНИЦА</div>
+        <h2>Конец.</h2>
+        <p>Книга закрывается. Но это не значит, что она перестаёт быть чьей-то историей.</p>
+        <button class="open-book" id="readAgain">Перечитать</button>
+        <button class="text-button" id="closeEnd">Остаться здесь</button>
+      </div>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
