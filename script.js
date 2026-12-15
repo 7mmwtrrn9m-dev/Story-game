@@ -1507,3 +1507,6 @@ const chapters = [
     ]
   }
 ];
+
+// Public bridge for the separate reader interface; manuscript text above remains unchanged.
+window.bookChapters = chapters;
