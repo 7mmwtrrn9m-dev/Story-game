@@ -39,7 +39,7 @@
       <header class="reader-header">
         <button class="icon-button" id="contentsButton" aria-label="Оглавление">☷</button>
         <div class="header-title">ПОКА СТРАНИЦЫ ПОМНЯТ</div>
-        <button class="icon-button" id="artifactsButton" aria-label="Предметы">✧</button>
+        <button class="icon-button artifact-menu-button" id="artifactsButton" aria-label="Найденные предметы">✧<span id="artifactsCount">0/4</span></button>
       </header>
 
       <div class="reading-progress"><div id="progressBar"></div></div>
@@ -82,24 +82,11 @@
     <div class="overlay hidden" id="artifactsOverlay">
       <div class="drawer artifact-drawer">
         <button class="close-button" data-close="artifactsOverlay">×</button>
-        <div class="drawer-eyebrow">ТО, ЧТО ОСТАЛОСЬ ВНУТРИ</div>
+        <div class="drawer-eyebrow">АРХИВ НАХОДОК</div>
         <h2>Между страницами</h2>
-        <p class="drawer-intro">Некоторые вещи переживают тех, кому принадлежали.</p>
-        <button class="artifact-card" data-artifact="flower">
-          <img class="artifact-thumb" src="assets/pressed-flower.svg" alt="">
-          <span><b>Засушенный цветок</b><small>Тонкий стебель и почти белые лепестки.</small></span>
-          <span>→</span>
-        </button>
-        <button class="artifact-card" data-artifact="note">
-          <img class="artifact-thumb letter" src="assets/folded-letter.svg" alt="">
-          <span><b>Сложенная записка</b><small>Несколько слов на старой бумаге.</small></span>
-          <span>→</span>
-        </button>
-        <button class="artifact-card" data-artifact="bookmark">
-          <img class="artifact-thumb bookmark" src="assets/ribbon-bookmark.svg" alt="">
-          <span><b>Закладка</b><small>След от бумажной полоски.</small></span>
-          <span>→</span>
-        </button>
+        <p class="drawer-intro">Четыре предмета сохранили то, чего не смогли сказать поля. Некоторые ещё ждут, когда их найдут.</p>
+        <div class="artifact-count-label" id="artifactCountLabel">0 ИЗ 4 НАЙДЕНО</div>
+        <div class="artifact-collection" id="artifactCollection"></div>
         <div class="artifact-detail hidden" id="artifactDetail"></div>
       </div>
     </div>
