@@ -268,6 +268,10 @@
   // Horizontal gestures turn the page; vertical gestures remain native scrolling.
   ui.paper.addEventListener("touchstart", (event) => {
     if (event.touches.length !== 1) return;
+    if (event.target.closest("button, a, input, textarea, select, [role='button']")) {
+      touchStartAt = 0;
+      return;
+    }
     touchStartX = event.touches[0].clientX;
     touchStartY = event.touches[0].clientY;
     touchStartAt = Date.now();
@@ -285,6 +289,8 @@
       else previous();
     }
   }, { passive: true });
+
+  ui.paper.addEventListener("touchcancel", () => { touchStartAt = 0; }, { passive: true });
 
   ui.paper.addEventListener("click", (event) => {
     if (Date.now() < suppressClickUntil) event.stopPropagation();
