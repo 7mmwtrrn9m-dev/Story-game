@@ -125,5 +125,58 @@
   </main>
   <script src="script.js"></script>
   <script src="reader.js"></script>
-</body>
+  <script>
+    // Safety net: keep the book readable if the main reader script fails to initialize.
+    (function () {
+      if (window.__bookReaderReady) return;
+      var cover = document.getElementById("cover");
+      var reader = document.getElementById("reader");
+      var open = document.getElementById("openBook");
+      var chapters = window.bookChapters;
+      var index = 0;
+      var title = document.getElementById("chapterTitle");
+      var kicker = document.getElementById("chapterKicker");
+      var body = document.getElementById("chapterBody");
+      var counter = document.getElementById("chapterCounter");
+      var page = document.getElementById("pageNumber");
+      var progress = document.getElementById("progressBar");
+      function render() {
+        if (!Array.isArray(chapters) || !chapters.length) {
+          title.textContent = "Не удалось загрузить страницы";
+          body.textContent = "Пожалуйста, обновите страницу. Если ошибка повторится, мы её исправим.";
+          return;
+        }
+        var chapter = chapters[index];
+        kicker.textContent = chapter.kicker || "";
+        title.textContent = chapter.title || "";
+        body.replaceChildren();
+        (chapter.text || []).forEach(function (line) {
+          var p = document.createElement("p"); p.textContent = line; body.appendChild(p);
+        });
+        counter.textContent = String(index + 1).padStart(2, "0") + " / " + String(chapters.length).padStart(2, "0");
+        page.textContent = String(index + 1).padStart(2, "0");
+        progress.style.width = ((index + 1) / chapters.length * 100) + "%";
+        document.getElementById("previousButton").disabled = index === 0;
+        document.getElementById("nextButton").disabled = index === chapters.length - 1;
+        document.getElementById("nextTextButton").textContent = index === chapters.length - 1 ? "Конец →" : "Далее →";
+        document.getElementById("paper").scrollTop = 0;
+      }
+      function openBook() {
+        cover.classList.add("hidden");
+        cover.classList.remove("leaving");
+        reader.classList.remove("hidden");
+        document.body.classList.add("reading-mode");
+        render();
+      }
+      open.addEventListener("click", openBook);
+      document.getElementById("nextButton").addEventListener("click", function () { if (index < chapters.length - 1) { index++; render(); } });
+      document.getElementById("nextTextButton").addEventListener("click", function () { if (index < chapters.length - 1) { index++; render(); } });
+      document.getElementById("previousButton").addEventListener("click", function () { if (index > 0) { index--; render(); } });
+      document.getElementById("backToCover").addEventListener("click", function () { reader.classList.add("hidden"); cover.classList.remove("hidden"); document.body.classList.remove("reading-mode"); });
+      document.addEventListener("keydown", function (event) { if (!reader.classList.contains("hidden")) { if (event.key === "ArrowRight" && index < chapters.length - 1) { index++; render(); } if (event.key === "ArrowLeft" && index > 0) { index--; render(); } } });
+      render();
+      console.warn("Основной сценарий чтения не запустился; включён резервный режим.");
+    })();
+  </script>
+  </body>
 </html>
