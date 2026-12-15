@@ -232,14 +232,18 @@
     ui.artifactDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  // Delegated cover action: robust on iOS Safari when the button is repainted.
+  // Bind directly to the real button. Keep delegation as a secondary route.
   let opening = false;
-  document.addEventListener("click", (event) => {
-    const trigger = event.target && event.target.closest ? event.target.closest("#openBook") : null;
-    if (!trigger || opening) return;
+  const startOpening = () => {
+    if (opening) return;
     opening = true;
     openBook();
     window.setTimeout(() => { opening = false; }, 500);
+  };
+  ui.open.addEventListener("click", startOpening);
+  document.addEventListener("click", (event) => {
+    const trigger = event.target && event.target.closest ? event.target.closest("#openBook") : null;
+    if (trigger) startOpening();
   });
   ui.prev.addEventListener("click", previous);
   ui.next.addEventListener("click", next);
@@ -308,4 +312,5 @@
   }, true);
 
   renderChapter();
+  window.__bookReaderReady = true;
 })();
