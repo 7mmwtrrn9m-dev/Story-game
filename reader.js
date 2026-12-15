@@ -1,0 +1,294 @@
+"use strict";
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const chapters = window.chapters || (typeof window !== "undefined" ? window.chapters : null);
+
+  // script.js contains the original, untouched manuscript data. Expose it through
+  // a small bridge added below if the original script keeps it lexical.
+  const manuscript = window.bookChapters || chapters;
+  if (!Array.isArray(manuscript) || manuscript.length === 0) {
+    console.error("Не удалось загрузить главы книги. Проверьте порядок подключения script.js и reader.js.");
+    return;
+  }
+
+  const ui = {
+    cover: $("cover"), reader: $("reader"), open: $("openBook"),
+    paper: $("paper"), kicker: $("chapterKicker"), title: $("chapterTitle"),
+    body: $("chapterBody"), notes: $("marginNotes"), page: $("pageNumber"),
+    counter: $("chapterCounter"), progress: $("progressBar"),
+    prev: $("previousButton"), next: $("nextButton"), nextText: $("nextTextButton"),
+    back: $("backToCover"), contents: $("contentsButton"),
+    artifacts: $("artifactsButton"), contentsOverlay: $("contentsOverlay"),
+    artifactsOverlay: $("artifactsOverlay"), noteOverlay: $("noteOverlay"),
+    endOverlay: $("endOverlay"), contentsList: $("contentsList"),
+    artifactDetail: $("artifactDetail"), noteDetail: $("noteDetail"),
+    readAgain: $("readAgain"), closeEnd: $("closeEnd")
+  };
+
+  let current = 0;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartAt = 0;
+  let suppressClickUntil = 0;
+
+  const pad = (n) => String(n).padStart(2, "0");
+
+  function safeText(value) {
+    return String(value == null ? "" : value);
+  }
+
+  function showOverlay(el) {
+    if (!el) return;
+    el.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function hideOverlay(el) {
+    if (!el) return;
+    el.classList.add("hidden");
+    if (!document.querySelector(".overlay:not(.hidden)")) {
+      document.body.classList.remove("modal-open");
+    }
+  }
+
+  function hideAllOverlays() {
+    document.querySelectorAll(".overlay").forEach((el) => el.classList.add("hidden"));
+    document.body.classList.remove("modal-open");
+  }
+
+  function renderNotes(chapter) {
+    ui.notes.replaceChildren();
+    const notes = Array.isArray(chapter.notes) ? chapter.notes : [];
+    if (!notes.length) return;
+
+    const label = document.createElement("div");
+    label.className = "notes-label";
+    label.textContent = "ЗАПИСИ НА ПОЛЯХ";
+    ui.notes.append(label);
+
+    notes.forEach((note, index) => {
+      const group = document.createElement("button");
+      group.type = "button";
+      group.className = "margin-note note-trigger" + (index % 2 ? " second" : "");
+      group.setAttribute("aria-label", "Открыть запись на полях");
+
+      const first = document.createElement("span");
+      first.className = "note-handwriting";
+      first.textContent = safeText(note.text);
+      group.append(first);
+
+      if (note.reply) {
+        const reply = document.createElement("span");
+        reply.className = "note-reply";
+        reply.textContent = safeText(note.reply);
+        group.append(reply);
+      }
+
+      const hint = document.createElement("small");
+      hint.textContent = "нажмите, чтобы рассмотреть";
+      group.append(hint);
+
+      group.addEventListener("click", () => {
+        ui.noteDetail.replaceChildren();
+        const heading = document.createElement("div");
+        heading.className = "note-modal-mark";
+        heading.textContent = "МЕЖДУ СТРОК";
+        ui.noteDetail.append(heading);
+
+        const quote = document.createElement("blockquote");
+        quote.className = "note-modal-first";
+        quote.textContent = safeText(note.text);
+        ui.noteDetail.append(quote);
+
+        if (note.reply) {
+          const answer = document.createElement("blockquote");
+          answer.className = "note-modal-reply";
+          answer.textContent = safeText(note.reply);
+          ui.noteDetail.append(answer);
+        }
+
+        const foot = document.createElement("p");
+        foot.className = "note-modal-foot";
+        foot.textContent = "Два почерка. Один экземпляр книги.";
+        ui.noteDetail.append(foot);
+        showOverlay(ui.noteOverlay);
+      });
+
+      ui.notes.append(group);
+    });
+  }
+
+  function renderContents() {
+    ui.contentsList.replaceChildren();
+    manuscript.forEach((chapter, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "contents-item" + (index === current ? " active" : "");
+      button.innerHTML = "";
+      const name = document.createElement("span");
+      name.textContent = safeText(chapter.kicker || ("Страница " + (index + 1)));
+      const title = document.createElement("small");
+      title.textContent = safeText(chapter.title || "");
+      button.append(name, title);
+      button.addEventListener("click", () => {
+        hideAllOverlays();
+        goTo(index);
+      });
+      ui.contentsList.append(button);
+    });
+  }
+
+  function renderChapter() {
+    const chapter = manuscript[current];
+    ui.kicker.textContent = safeText(chapter.kicker);
+    ui.title.textContent = safeText(chapter.title);
+    ui.body.replaceChildren();
+
+    (Array.isArray(chapter.text) ? chapter.text : []).forEach((paragraph) => {
+      const p = document.createElement("p");
+      p.textContent = safeText(paragraph);
+      ui.body.append(p);
+    });
+
+    renderNotes(chapter);
+    ui.page.textContent = pad(current + 1);
+    ui.counter.textContent = pad(current + 1) + " / " + pad(manuscript.length);
+    ui.progress.style.width = (((current + 1) / manuscript.length) * 100) + "%";
+    ui.prev.disabled = current === 0;
+    ui.next.disabled = current === manuscript.length - 1;
+    ui.nextText.textContent = current === manuscript.length - 1 ? "Конец →" : "Далее →";
+    ui.paper.scrollTop = 0;
+    renderContents();
+  }
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(manuscript.length - 1, index));
+    renderChapter();
+    ui.paper.classList.remove("page-arrive");
+    void ui.paper.offsetWidth;
+    ui.paper.classList.add("page-arrive");
+  }
+
+  function next() {
+    if (current < manuscript.length - 1) {
+      goTo(current + 1);
+    } else {
+      showOverlay(ui.endOverlay);
+    }
+  }
+
+  function previous() {
+    if (current > 0) goTo(current - 1);
+  }
+
+  function openBook() {
+    ui.cover.classList.add("leaving");
+    window.setTimeout(() => {
+      ui.cover.classList.add("hidden");
+      ui.reader.classList.remove("hidden");
+      document.body.classList.add("reading-mode");
+      goTo(0);
+    }, 260);
+  }
+
+  function closeBook() {
+    hideAllOverlays();
+    ui.reader.classList.add("hidden");
+    ui.cover.classList.remove("hidden", "leaving");
+    document.body.classList.remove("reading-mode");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showArtifact(kind) {
+    const data = {
+      flower: {
+        title: "Засушенный цветок",
+        text: "Почти белые лепестки, тонкий стебель и хрупкая тень на бумаге. Его не стали приклеивать обратно: иногда бережность — это не возвращать вещь на прежнее место, а сохранить её такой, какой она осталась."
+      },
+      note: {
+        title: "Сложенная записка",
+        text: "Бумага пожелтела на сгибах. Чернила выцвели, но несколько строк всё ещё можно прочесть. Записка лежит отдельно от страниц, чтобы случайное движение не повредило её."
+      },
+      bookmark: {
+        title: "Закладка",
+        text: "Узкая полоска плотной бумаги оставила на странице едва заметный след. Она отмечает место, на котором кто-то остановился — возможно, ненадолго, а возможно, надолго."
+      }
+    };
+    const item = data[kind];
+    if (!item) return;
+    ui.artifactDetail.replaceChildren();
+    const heading = document.createElement("h3");
+    heading.textContent = item.title;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = item.text;
+    ui.artifactDetail.append(heading, paragraph);
+    ui.artifactDetail.classList.remove("hidden");
+    ui.artifactDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  ui.open.addEventListener("click", openBook);
+  ui.prev.addEventListener("click", previous);
+  ui.next.addEventListener("click", next);
+  ui.nextText.addEventListener("click", next);
+  ui.back.addEventListener("click", closeBook);
+  ui.contents.addEventListener("click", () => showOverlay(ui.contentsOverlay));
+  ui.artifacts.addEventListener("click", () => {
+    ui.artifactDetail.classList.add("hidden");
+    showOverlay(ui.artifactsOverlay);
+  });
+  ui.readAgain.addEventListener("click", () => {
+    hideAllOverlays();
+    goTo(0);
+  });
+  ui.closeEnd.addEventListener("click", () => hideOverlay(ui.endOverlay));
+
+  document.querySelectorAll("[data-close]").forEach((button) => {
+    button.addEventListener("click", () => hideOverlay($(button.getAttribute("data-close"))));
+  });
+
+  document.querySelectorAll(".overlay").forEach((overlay) => {
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) hideOverlay(overlay);
+    });
+  });
+
+  document.querySelectorAll("[data-artifact]").forEach((button) => {
+    button.addEventListener("click", () => showArtifact(button.getAttribute("data-artifact")));
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideAllOverlays();
+    if (!ui.reader.classList.contains("hidden") && !document.querySelector(".overlay:not(.hidden)")) {
+      if (event.key === "ArrowRight") next();
+      if (event.key === "ArrowLeft") previous();
+    }
+  });
+
+  // Horizontal gestures turn the page; vertical gestures remain native scrolling.
+  ui.paper.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 1) return;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    touchStartAt = Date.now();
+  }, { passive: true });
+
+  ui.paper.addEventListener("touchend", (event) => {
+    if (!touchStartAt || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    const elapsed = Date.now() - touchStartAt;
+    touchStartAt = 0;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25 && elapsed < 900) {
+      suppressClickUntil = Date.now() + 350;
+      if (dx < 0) next();
+      else previous();
+    }
+  }, { passive: true });
+
+  ui.paper.addEventListener("click", (event) => {
+    if (Date.now() < suppressClickUntil) event.stopPropagation();
+  }, true);
+
+  renderChapter();
+})();
