@@ -7,6 +7,7 @@
   <meta name="description" content="Пока страницы помнят — история, найденная между строк.">
   <title>Пока страницы помнят</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="reader-enhancements.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Marck+Script&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
@@ -22,7 +23,7 @@
           <div class="cover-rule"></div>
           <h1>Пока страницы<br>помнят</h1>
           <p class="cover-subtitle">История о том, что остаётся<br>между строк</p>
-          <div class="cover-flower">✳</div>
+          <div class="cover-flower" aria-label="Засушенный цветок"><img src="assets/pressed-flower.svg" alt=""></div>
           <div class="cover-author">НЕИЗВЕСТНЫЙ АВТОР</div>
           <div class="cover-rule bottom-rule"></div>
         </div>
@@ -85,17 +86,17 @@
         <h2>Между страницами</h2>
         <p class="drawer-intro">Некоторые вещи переживают тех, кому принадлежали.</p>
         <button class="artifact-card" data-artifact="flower">
-          <span class="artifact-symbol">✿</span>
+          <img class="artifact-thumb" src="assets/pressed-flower.svg" alt="">
           <span><b>Засушенный цветок</b><small>Тонкий стебель и почти белые лепестки.</small></span>
           <span>→</span>
         </button>
         <button class="artifact-card" data-artifact="note">
-          <span class="artifact-symbol">✉</span>
+          <img class="artifact-thumb letter" src="assets/folded-letter.svg" alt="">
           <span><b>Сложенная записка</b><small>Несколько слов на старой бумаге.</small></span>
           <span>→</span>
         </button>
         <button class="artifact-card" data-artifact="bookmark">
-          <span class="artifact-symbol">▤</span>
+          <img class="artifact-thumb bookmark" src="assets/ribbon-bookmark.svg" alt="">
           <span><b>Закладка</b><small>След от бумажной полоски.</small></span>
           <span>→</span>
         </button>
@@ -123,5 +124,6 @@
     </div>
   </main>
   <script src="script.js"></script>
+  <script src="reader.js"></script>
 </body>
 </html>
