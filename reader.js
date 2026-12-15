@@ -232,7 +232,15 @@
     ui.artifactDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  ui.open.addEventListener("click", openBook);
+  // Delegated cover action: robust on iOS Safari when the button is repainted.
+  let opening = false;
+  document.addEventListener("click", (event) => {
+    const trigger = event.target && event.target.closest ? event.target.closest("#openBook") : null;
+    if (!trigger || opening) return;
+    opening = true;
+    openBook();
+    window.setTimeout(() => { opening = false; }, 500);
+  });
   ui.prev.addEventListener("click", previous);
   ui.next.addEventListener("click", next);
   ui.nextText.addEventListener("click", next);
@@ -270,35 +278,33 @@
     }
   });
 
-  // Horizontal gestures turn the page; vertical gestures remain native scrolling.
-  ui.paper.addEventListener("touchstart", (event) => {
-    if (event.touches.length !== 1) return;
-    if (event.target.closest("button, a, input, textarea, select, [role='button']")) {
-      touchStartAt = 0;
-      return;
-    }
-    touchStartX = event.touches[0].clientX;
-    touchStartY = event.touches[0].clientY;
-    touchStartAt = Date.now();
+  // Pointer gestures support iPhone/iPad touch, trackpads and mouse.
+  let pointerStart = null;
+  ui.paper.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("button, a, input, textarea, select, [role='button']")) return;
+    pointerStart = { x: event.clientX, y: event.clientY, at: Date.now(), id: event.pointerId };
   }, { passive: true });
 
-  ui.paper.addEventListener("touchend", (event) => {
-    if (!touchStartAt || !event.changedTouches.length) return;
-    const dx = event.changedTouches[0].clientX - touchStartX;
-    const dy = event.changedTouches[0].clientY - touchStartY;
-    const elapsed = Date.now() - touchStartAt;
-    touchStartAt = 0;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25 && elapsed < 900) {
-      suppressClickUntil = Date.now() + 350;
+  ui.paper.addEventListener("pointerup", (event) => {
+    if (!pointerStart || pointerStart.id !== event.pointerId) return;
+    const dx = event.clientX - pointerStart.x;
+    const dy = event.clientY - pointerStart.y;
+    const elapsed = Date.now() - pointerStart.at;
+    pointerStart = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2 && elapsed < 1100) {
+      suppressClickUntil = Date.now() + 400;
       if (dx < 0) next();
       else previous();
     }
   }, { passive: true });
 
-  ui.paper.addEventListener("touchcancel", () => { touchStartAt = 0; }, { passive: true });
-
+  ui.paper.addEventListener("pointercancel", () => { pointerStart = null; }, { passive: true });
   ui.paper.addEventListener("click", (event) => {
-    if (Date.now() < suppressClickUntil) event.stopPropagation();
+    if (Date.now() < suppressClickUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }, true);
 
   renderChapter();
