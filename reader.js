@@ -23,7 +23,9 @@
     artifactsOverlay: $("artifactsOverlay"), noteOverlay: $("noteOverlay"),
     endOverlay: $("endOverlay"), contentsList: $("contentsList"),
     artifactDetail: $("artifactDetail"), noteDetail: $("noteDetail"),
-    readAgain: $("readAgain"), closeEnd: $("closeEnd")
+    readAgain: $("readAgain"), closeEnd: $("closeEnd"),
+    openLetter: $("openLetter"), letterOverlay: $("letterOverlay"),
+    letterEnvelope: $("letterEnvelope"), letterPaper: $("letterPaper")
   };
 
   let current = 0;
@@ -58,65 +60,74 @@
   }
 
   function renderNotes(chapter) {
-    ui.notes.replaceChildren();
     const notes = Array.isArray(chapter.notes) ? chapter.notes : [];
-    if (!notes.length) return;
+    const byAnchor = new Map();
+    notes.forEach((note) => {
+      const anchor = Number.isInteger(note.after) ? note.after : -1;
+      if (!byAnchor.has(anchor)) byAnchor.set(anchor, []);
+      byAnchor.get(anchor).push(note);
+    });
 
-    const label = document.createElement("div");
-    label.className = "notes-label";
-    label.textContent = "ЗАПИСИ НА ПОЛЯХ";
-    ui.notes.append(label);
+    ui.body.replaceChildren();
+    const paragraphs = Array.isArray(chapter.text) ? chapter.text : [];
+    paragraphs.forEach((paragraph, index) => {
+      const p = document.createElement("p");
+      p.textContent = safeText(paragraph);
+      ui.body.append(p);
 
-    notes.forEach((note, index) => {
-      const group = document.createElement("button");
-      group.type = "button";
-      group.className = "margin-note note-trigger" + (index % 2 ? " second" : "");
-      group.setAttribute("aria-label", "Открыть запись на полях");
+      (byAnchor.get(index) || []).forEach((note, noteIndex) => {
+        const group = document.createElement("button");
+        group.type = "button";
+        group.className = "inline-note note-trigger" + (noteIndex % 2 ? " second" : "");
+        group.setAttribute("aria-label", "Открыть диалог на полях");
 
-      const first = document.createElement("span");
-      first.className = "note-handwriting";
-      first.textContent = safeText(note.text);
-      group.append(first);
-
-      if (note.reply) {
-        const reply = document.createElement("span");
-        reply.className = "note-reply";
-        reply.textContent = safeText(note.reply);
-        group.append(reply);
-      }
-
-      const hint = document.createElement("small");
-      hint.textContent = "нажмите, чтобы рассмотреть";
-      group.append(hint);
-
-      group.addEventListener("click", () => {
-        ui.noteDetail.replaceChildren();
-        const heading = document.createElement("div");
-        heading.className = "note-modal-mark";
-        heading.textContent = "МЕЖДУ СТРОК";
-        ui.noteDetail.append(heading);
-
-        const quote = document.createElement("blockquote");
-        quote.className = "note-modal-first";
-        quote.textContent = safeText(note.text);
-        ui.noteDetail.append(quote);
+        const first = document.createElement("span");
+        first.className = "note-handwriting ink-first";
+        first.textContent = safeText(note.text);
+        group.append(first);
 
         if (note.reply) {
-          const answer = document.createElement("blockquote");
-          answer.className = "note-modal-reply";
-          answer.textContent = safeText(note.reply);
-          ui.noteDetail.append(answer);
+          const reply = document.createElement("span");
+          reply.className = "note-reply ink-second";
+          reply.textContent = safeText(note.reply);
+          group.append(reply);
         }
 
-        const foot = document.createElement("p");
-        foot.className = "note-modal-foot";
-        foot.textContent = "Два почерка. Один экземпляр книги.";
-        ui.noteDetail.append(foot);
-        showOverlay(ui.noteOverlay);
-      });
+        const hint = document.createElement("small");
+        hint.textContent = "нажмите, чтобы прочитать";
+        group.append(hint);
 
-      ui.notes.append(group);
+        group.addEventListener("click", () => {
+          ui.noteDetail.replaceChildren();
+          const heading = document.createElement("div");
+          heading.className = "note-modal-mark";
+          heading.textContent = "ДВА ЧИТАТЕЛЯ · ОДНА ИСТОРИЯ";
+          ui.noteDetail.append(heading);
+
+          const quote = document.createElement("blockquote");
+          quote.className = "note-modal-first";
+          quote.textContent = safeText(note.text);
+          ui.noteDetail.append(quote);
+
+          if (note.reply) {
+            const answer = document.createElement("blockquote");
+            answer.className = "note-modal-reply";
+            answer.textContent = safeText(note.reply);
+            ui.noteDetail.append(answer);
+          }
+
+          const foot = document.createElement("p");
+          foot.className = "note-modal-foot";
+          foot.textContent = "Они спорили о героях. Постепенно начали говорить о себе.";
+          ui.noteDetail.append(foot);
+          showOverlay(ui.noteOverlay);
+        });
+
+        ui.body.append(group);
+      });
     });
+
+    ui.notes.replaceChildren();
   }
 
   function renderContents() {
@@ -143,14 +154,6 @@
     const chapter = manuscript[current];
     ui.kicker.textContent = safeText(chapter.kicker);
     ui.title.textContent = safeText(chapter.title);
-    ui.body.replaceChildren();
-
-    (Array.isArray(chapter.text) ? chapter.text : []).forEach((paragraph) => {
-      const p = document.createElement("p");
-      p.textContent = safeText(paragraph);
-      ui.body.append(p);
-    });
-
     renderNotes(chapter);
     ui.page.textContent = pad(current + 1);
     ui.counter.textContent = pad(current + 1) + " / " + pad(manuscript.length);
@@ -259,6 +262,17 @@
     goTo(0);
   });
   ui.closeEnd.addEventListener("click", () => hideOverlay(ui.endOverlay));
+  ui.openLetter.addEventListener("click", () => {
+    ui.letterEnvelope.classList.remove("opened");
+    ui.letterPaper.classList.add("hidden");
+    hideOverlay(ui.endOverlay);
+    showOverlay(ui.letterOverlay);
+  });
+  ui.letterEnvelope.addEventListener("click", () => {
+    if (ui.letterEnvelope.classList.contains("opened")) return;
+    ui.letterEnvelope.classList.add("opened");
+    window.setTimeout(() => ui.letterPaper.classList.remove("hidden"), 420);
+  });
 
   document.querySelectorAll("[data-close]").forEach((button) => {
     button.addEventListener("click", () => hideOverlay($(button.getAttribute("data-close"))));
