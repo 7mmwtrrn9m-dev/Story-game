@@ -432,3 +432,297 @@ body {
   .paper-inner::after { right: 14px; top: 13px; }
   .cover-flower { margin: 13px 0; }
 }
+
+
+/* ── Restored-book edition: layered material, inline marginalia, letter reveal ── */
+:root {
+  --ink-red: #70413f;
+  --ink-green: #526b5b;
+  --paper-edge: #bca987;
+  --warm-light: rgba(232, 198, 143, .16);
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(166,112,76,.28), transparent 34%),
+    radial-gradient(ellipse at 12% 72%, rgba(97,48,48,.18), transparent 36%),
+    radial-gradient(ellipse at 88% 40%, rgba(136,91,57,.13), transparent 30%),
+    url("assets/leather-grain.svg") center / 420px 600px,
+    #140e0d;
+}
+.cover-book {
+  transform: perspective(1200px) rotateY(-5deg) rotateX(1deg);
+  transform-style: preserve-3d;
+  box-shadow: 30px 34px 70px rgba(0,0,0,.68), 0 0 0 1px rgba(222,185,131,.2),
+    0 0 55px rgba(160,94,66,.12), inset 10px 0 18px rgba(0,0,0,.42),
+    inset -3px 0 10px rgba(255,230,190,.12);
+  transition: transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .7s;
+}
+.cover-book:hover {
+  transform: perspective(1200px) rotateY(-1deg) translateY(-4px);
+  box-shadow: 34px 40px 78px rgba(0,0,0,.7), 0 0 0 1px rgba(222,185,131,.25),
+    0 0 68px rgba(160,94,66,.2), inset 10px 0 18px rgba(0,0,0,.42);
+}
+.cover-content {
+  background:
+    linear-gradient(135deg, rgba(255,232,190,.08), transparent 42%),
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(255,255,255,.012) 39px 40px);
+}
+.cover-content h1 { letter-spacing: .035em; text-shadow: 0 4px 18px rgba(0,0,0,.55); }
+.cover-small, .cover-author { text-shadow: 0 1px 5px rgba(0,0,0,.5); }
+.paper {
+  position: relative;
+  isolation: isolate;
+  border-color: #b7a17e;
+  box-shadow: 0 20px 70px rgba(0,0,0,.52), 0 2px 3px rgba(255,255,255,.28),
+    inset 0 0 0 1px rgba(255,255,255,.3), inset 0 0 65px rgba(107,73,43,.12);
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0; bottom: 0; left: 0;
+  width: 26px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(66,43,29,.19), rgba(66,43,29,.055) 45%, transparent);
+}
+.paper-inner { position: relative; z-index: 1; }
+.chapter-body {
+  color: #382b24;
+  text-shadow: 0 .2px rgba(60,40,28,.2);
+}
+.chapter-body p { text-wrap: pretty; }
+.chapter-body p:not(:first-child) { text-indent: .0em; }
+.chapter-body p:first-child::first-letter {
+  color: #70433d;
+  text-shadow: 1px 1px rgba(255,255,255,.38);
+}
+
+/* The marginal dialogue now lives immediately after the passage it answers. */
+.margin-notes { display: none !important; }
+.inline-note {
+  position: relative;
+  display: block;
+  width: min(94%, 570px);
+  margin: 18px 0 27px 2.2%;
+  padding: 12px 17px 11px 18px;
+  border: 0;
+  border-left: 2px solid rgba(112,65,63,.58);
+  border-radius: 0 5px 5px 0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.32), rgba(255,255,255,.12)),
+    repeating-linear-gradient(0deg, transparent 0 25px, rgba(106,84,59,.08) 25px 26px);
+  box-shadow: 0 5px 15px rgba(73,51,33,.08), 0 1px 1px rgba(255,255,255,.4) inset;
+  color: #6a403a;
+  text-align: left;
+  cursor: pointer;
+  transform: rotate(-.35deg);
+  transition: transform .28s ease, box-shadow .28s ease, background .28s ease;
+}
+.inline-note:hover {
+  transform: translateX(4px) rotate(0);
+  box-shadow: 0 8px 20px rgba(73,51,33,.13);
+  background-color: rgba(255,255,255,.28);
+}
+.inline-note.second {
+  margin-left: auto;
+  margin-right: 1.4%;
+  border-left: 0;
+  border-right: 2px solid rgba(82,107,91,.62);
+  border-radius: 5px 0 0 5px;
+  background:
+    linear-gradient(270deg, rgba(229,237,222,.42), rgba(255,255,255,.12)),
+    repeating-linear-gradient(0deg, transparent 0 25px, rgba(91,112,91,.075) 25px 26px);
+  color: #465e50;
+  transform: rotate(.28deg);
+}
+.inline-note.second:hover { transform: translateX(-4px) rotate(0); }
+.inline-note .note-handwriting,
+.inline-note .note-reply { display: block; }
+.inline-note .note-handwriting {
+  font: 22px/1.26 "Marck Script", cursive;
+  color: var(--ink-red);
+}
+.inline-note .note-reply {
+  margin-top: 6px;
+  padding-left: 13px;
+  font: 20px/1.28 "Marck Script", cursive;
+  color: var(--ink-green);
+}
+.inline-note small {
+  display: block;
+  margin-top: 8px;
+  font: 8px "PT Serif", serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .48;
+}
+.note-modal-first { font-family: "Marck Script", cursive; }
+.note-modal-reply { font-family: "Marck Script", cursive; }
+.note-modal-foot { font-family: "PT Serif", serif; }
+
+/* Page arrival feels like paper being placed down, not a web card sliding in. */
+.page-arrive { animation: paperSettle .48s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes paperSettle {
+  0% { opacity: .45; transform: perspective(1200px) rotateY(-2deg) translateX(14px); filter: brightness(.92); }
+  100% { opacity: 1; transform: perspective(1200px) rotateY(0) translateX(0); filter: brightness(1); }
+}
+.page-arrow { border-radius: 3px; backdrop-filter: blur(9px); }
+.reading-progress div { box-shadow: 0 0 12px rgba(210,177,124,.38); }
+
+/* The final letter is a small tactile scene, with an envelope and a separate reveal. */
+.letter-overlay { overflow-y: auto; padding: 24px 14px; }
+.letter-experience {
+  position: relative;
+  width: min(100%, 680px);
+  max-height: min(92vh, 900px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 38px clamp(20px, 5vw, 48px) 34px;
+  border: 1px solid rgba(191,157,111,.55);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(157,104,72,.19), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 5px),
+    #211815;
+  box-shadow: 0 30px 90px rgba(0,0,0,.62), inset 0 0 45px rgba(255,255,255,.018);
+  text-align: center;
+}
+.letter-experience h2 {
+  margin: 10px 0 8px;
+  color: #e8d7b8;
+  font: 500 clamp(29px, 6vw, 42px)/1.08 "Cormorant Garamond", serif;
+}
+.letter-instruction {
+  max-width: 430px;
+  margin: 0 auto 24px;
+  color: #b9a78d;
+  font: 13px/1.65 "PT Serif", serif;
+}
+.letter-envelope {
+  position: relative;
+  display: block;
+  width: min(100%, 340px);
+  height: 220px;
+  margin: 20px auto 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 900px;
+  filter: drop-shadow(0 18px 18px rgba(0,0,0,.35));
+}
+.envelope-back, .envelope-front, .envelope-flap, .envelope-letter-edge {
+  position: absolute;
+  inset: 18px 12px;
+}
+.envelope-back {
+  background: linear-gradient(145deg, #ddc9a7, #b99c76);
+  border: 1px solid #927653;
+}
+.envelope-letter-edge {
+  inset: 2px 35px 48px;
+  background: #f0e5cf;
+  box-shadow: 0 0 0 1px rgba(96,68,42,.25);
+  transform: translateY(0);
+  transition: transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.envelope-front {
+  background: linear-gradient(145deg, #d6c09a, #b69a72);
+  clip-path: polygon(0 0, 50% 57%, 100% 0, 100% 100%, 0 100%);
+  border: 1px solid rgba(103,77,47,.65);
+}
+.envelope-flap {
+  inset: 18px 12px auto;
+  height: 108px;
+  background: linear-gradient(160deg, #e5d4b5, #c2a780);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+  backface-visibility: hidden;
+  z-index: 3;
+}
+.wax-seal {
+  position: absolute;
+  z-index: 4;
+  left: 50%; top: 104px;
+  width: 47px; height: 47px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  color: #e8cba0;
+  background: radial-gradient(circle at 32% 28%, #a95f56, #692e32 72%);
+  border: 2px solid rgba(222,174,132,.72);
+  box-shadow: 0 3px 9px rgba(58,25,24,.4), inset 0 1px 3px rgba(255,255,255,.25);
+  transition: opacity .25s, transform .35s;
+}
+.envelope-caption {
+  position: absolute;
+  z-index: 5;
+  bottom: 30px; left: 0; right: 0;
+  color: rgba(82,57,38,.68);
+  font: 9px "PT Serif", serif;
+  letter-spacing: .25em;
+}
+.letter-envelope.opened .envelope-flap { transform: rotateX(180deg); }
+.letter-envelope.opened .wax-seal { opacity: 0; transform: translate(-50%, 10px) scale(.7); }
+.letter-envelope.opened .envelope-letter-edge { transform: translateY(-65px); }
+.letter-paper {
+  max-width: 540px;
+  margin: 0 auto 20px;
+  padding: clamp(24px, 5vw, 42px);
+  color: #403127;
+  text-align: left;
+  background:
+    radial-gradient(ellipse at 5% 5%, rgba(154,116,72,.11), transparent 28%),
+    url("assets/paper-grain.svg") center / 420px 620px,
+    #eee2c9;
+  border: 1px solid #c1ac89;
+  box-shadow: 0 15px 40px rgba(0,0,0,.28), inset 0 0 32px rgba(117,84,49,.09);
+  animation: letterUnfold .85s cubic-bezier(.2,.7,.2,1) both;
+}
+.letter-paper p {
+  margin: 0 0 1.1em;
+  font: 16px/1.82 "Cormorant Garamond", serif;
+  font-size: clamp(17px, 2.3vw, 20px);
+}
+.letter-paper .letter-date {
+  margin-bottom: 22px;
+  color: #987b57;
+  font: 9px "PT Serif", serif;
+  letter-spacing: .2em;
+  text-align: center;
+}
+.letter-signature {
+  margin-top: 28px !important;
+  color: #6b403b;
+  font: 25px "Marck Script", cursive !important;
+  text-align: right;
+}
+.letter-postscript {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(110,83,56,.25);
+  color: #806b52;
+  font: italic 13px/1.6 "PT Serif", serif;
+}
+.letter-afterword { color: #a89478; font: italic 12px "PT Serif", serif; }
+@keyframes letterUnfold {
+  from { opacity: 0; transform: translateY(24px) scale(.98); clip-path: inset(0 0 80% 0); }
+  to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0); }
+}
+
+@media (max-width: 600px) {
+  .inline-note { width: 96%; margin-top: 15px; margin-bottom: 22px; padding: 10px 12px; }
+  .inline-note .note-handwriting { font-size: 20px; }
+  .inline-note .note-reply { font-size: 18px; }
+  .letter-experience { padding: 36px 18px 24px; }
+  .letter-envelope { height: 195px; }
+  .envelope-back, .envelope-front { inset: 16px 8px; }
+  .envelope-flap { inset: 16px 8px auto; height: 98px; }
+  .wax-seal { top: 93px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-book, .inline-note, .page-arrive, .envelope-flap, .envelope-letter-edge, .letter-paper {
+    transition: none !important;
+    animation: none !important;
+  }
+}
