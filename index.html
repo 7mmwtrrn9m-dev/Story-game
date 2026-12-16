@@ -64,6 +64,7 @@
 <div class="overlay hidden" id="noteOverlay"><div class="modal"><button class="close" data-close>×</button><div class="eyebrow">ДВА ЧИТАТЕЛЯ · ОДНА ИСТОРИЯ</div><div id="noteDetail"></div></div></div>
 <div class="overlay hidden" id="crosswordOverlay"><div class="modal"><button class="close" data-close>×</button><div class="eyebrow">НАХОДКА №6 · МАЛЕНЬКАЯ ЗАГАДКА</div><h2>Кроссворд</h2><p class="crossword-hint">Марта составила для Антона несколько вопросов. Последний она выделила особо:<br><strong>«Что делает даже самый обычный день особенным, если рядом есть нужный человек?»</strong></p><p class="crossword-hint">Впиши ответ по клеткам. В книге сохранились восемь пустых клеток.</p><div class="crossword" id="crossword"></div><div class="crossword-result" id="crosswordResult"></div><button class="primary" id="checkCrossword">Проверить ответ</button></div></div>
 <div class="overlay hidden" id="endOverlay"><div class="modal end"><div class="eyebrow">ПОСЛЕДНЯЯ СТРАНИЦА</div><h2>Конец одной истории</h2><p>Книга закрывается. Но разговор, который однажды начался на её полях, возможно, ещё продолжается.</p><button class="primary" id="readAgain">Перечитать книгу</button></div></div>
+<script src="story-expansion.js"></script>
 <script>
 "use strict";
 const chapters = [
@@ -302,6 +303,7 @@ const chapters = [
 "За окном снова шёл дождь. Элиас положил восстановленный экземпляр на полку и выключил лампу. В мастерской стало темно, но книга больше не казалась ему вещью, которую нужно было просто починить. Она хранила чью-то историю — и, возможно, помогла кому-то написать следующую."
 ],notes:[]}
 ];
+chapters.forEach(chapter => { const expanded = window.storyExpansions[chapter.title]; if (expanded) chapter.text = expanded; });
 const artifacts = {
 flower:{chapter:2,title:"Засушенный цветок",subtitle:"Первый след · один сохранённый день",symbol:"✿",description:"Маленький белый полевой цветок, прижатый между страницами. Марта сохранила его после прогулки, когда они с Антоном случайно свернули не на ту улицу и нашли тихий сад. Они тогда почти не фотографировали — просто шли, разговаривали и не хотели возвращаться домой. На полях Марта написала: «Я тогда даже не думала, что сохраню его». Антон ответил: «А я помню, как ты его нашла»."},
 photo:{chapter:6,title:"Фотография из фотобудки",subtitle:"Четыре кадра · один смешной вечер",symbol:"▣",description:"Узкая полоска из четырёх чёрно-белых кадров. На первых двух Марта и Антон пытаются выглядеть серьёзно, на третьем Антон моргнул, а на последнем Марта отвернулась от камеры, потому что он её рассмешил. На обороте едва заметно написано: «Оставить. Даже если ужасно вышло»."},
