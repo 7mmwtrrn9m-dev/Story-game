@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300">
-<defs><linearGradient id="petal" x2="1" y2="1"><stop stop-color="#f0e5c9"/><stop offset="1" stop-color="#bda98a"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="2"/></filter></defs>
-<ellipse cx="121" cy="270" rx="58" ry="9" fill="#5a4734" opacity=".13" filter="url(#shadow)"/>
-<path d="M119 264 Q122 190 116 126 Q114 89 92 42" fill="none" stroke="#66704e" stroke-width="3" stroke-linecap="round"/>
-<path d="M118 192 Q76 154 56 174 Q74 199 118 201M117 153 Q154 120 174 139 Q157 164 117 163" fill="#89906b" opacity=".78" stroke="#626e4e" stroke-width="1.5"/>
-<g transform="translate(91 49)"><ellipse cy="-23" rx="13" ry="26" fill="url(#petal)" transform="rotate(0)"/><ellipse cy="-23" rx="13" ry="26" fill="url(#petal)" transform="rotate(60)"/><ellipse cy="-23" rx="13" ry="26" fill="url(#petal)" transform="rotate(120)"/><ellipse cy="-23" rx="13" ry="26" fill="url(#petal)" transform="rotate(180)"/><ellipse cy="-23" rx="13" ry="26" fill="url(#petal)" transform="rotate(240)"/><ellipse cy="-23" rx="13" ry="26" fill="url(#petal)" transform="rotate(300)"/><circle r="8" fill="#9d845b"/></g>
-<path d="M91 80 Q73 91 65 110M91 80 Q110 92 120 111" fill="none" stroke="#c6b28f" stroke-width="1" opacity=".6"/>
-</svg>
