@@ -124,7 +124,44 @@ function next(){if(current<chapters.length-1)go(current+1);else overlay("endOver
 function save(){try{localStorage.setItem(storageKey,JSON.stringify([...found]))}catch(e){}}
 function updateCount(){$("foundCount").textContent=found.size+"/7";$("artifactCountLabel").textContent=found.size+" ИЗ 7 НАЙДЕНО"}
 function renderArtifacts(){const list=$("artifactList");list.replaceChildren();Object.entries(artifacts).forEach(([id,a])=>{const ok=found.has(id);const b=document.createElement("button");b.className="artifact-card";b.disabled=!ok;const thumb=document.createElement("span");thumb.className="thumb";thumb.textContent=ok?a.symbol:"· · ·";const copy=document.createElement("span");const strong=document.createElement("b");strong.textContent=ok?a.title:"Неизвестный предмет";const small=document.createElement("small");small.textContent=ok?a.subtitle:"Найдите его в книге";copy.append(strong,small);const arrow=document.createElement("span");arrow.textContent=ok?"↗":"·";b.append(thumb,copy,arrow);if(ok)b.addEventListener("click",()=>showArtifact(id));list.append(b)});updateCount()}
-function showArtifact(id){const a=artifacts[id];const box=$("artifactDetail");box.replaceChildren();const e=document.createElement("div");e.className="eyebrow";e.textContent=a.subtitle;const h=document.createElement("h3");h.textContent=a.title;const p=document.createElement("p");p.textContent=a.description;box.append(e,h,p);box.classList.remove("hidden")}
+
+const objectCSS = document.createElement("style");
+objectCSS.textContent=`
+.object-stage{position:relative;display:grid;place-items:center;min-height:240px;padding:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#715442,#32241e 65%,#211713);border:1px solid #aa89664d;border-radius:4px;box-shadow:inset 0 0 32px #0005;touch-action:pan-y}
+.object-stage svg{width:100%;max-width:370px;height:auto;filter:drop-shadow(3px 8px 7px #0007);transition:transform .35s ease}
+.object-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.object-tools button{border:1px solid #b69a70;background:transparent;color:#e3cfad;padding:9px 13px;border-radius:3px;cursor:pointer;font:inherit}.object-tools button:focus-visible{outline:2px solid #e6ca94}
+.object-stage.zoom svg{transform:scale(1.65)}.artifact-detail .object-stage{margin-top:12px}.object-hint{font-size:11px;color:#bba88c}
+`;document.head.append(objectCSS);
+const escObj=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function objectArt(id,back,frame){
+const paper=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#objPaper)" stroke="#ad8b59"/>`;
+const ink=(x,y,t,sz=15)=>`<text x="${x}" y="${y}" fill="#40506a" font-family="cursive" font-style="italic" font-size="${sz}">${escObj(t)}</text>`;
+const duck=`<g stroke="#385779" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M92 121 Q67 102 81 82 Q94 65 112 78 Q126 89 116 105 L130 111 L119 117 Q151 120 161 108 Q156 145 121 150 Q87 154 73 132 Z"/><path d="M82 130 Q100 143 122 129 M116 105 l18 5 -17 6"/><circle cx="105" cy="89" r="2" fill="#385779"/></g>`;
+let body="";
+if(id==="flower"){body=paper(65,20,190,180)+`<g stroke="#77744a" stroke-width="2" fill="none"><path d="M165 177 Q148 126 151 80 M155 130 Q132 111 122 119 Q135 138 155 137"/></g><g transform="translate(151 76)" fill="#e7d8b8" stroke="#ad936c">${Array.from({length:7},(_,i)=>`<ellipse cx="0" cy="-15" rx="8" ry="17" transform="rotate(${i*360/7})"/>`).join("")}<circle r="8" fill="#a88a47"/></g>`+(back?ink(78,183,"Я всё-таки сохранила",14):"");}
+if(id==="photo"){body=paper(40,54,240,110);if(!back){for(let i=0;i<4;i++){let x=47+i*58;body+=`<g transform="translate(${x} 61)"><rect width="52" height="96" fill="#5c5952"/><g fill="#c6bfb0" stroke="#34332f"><ellipse cx="17" cy="35" rx="10" ry="14"/><ellipse cx="36" cy="36" rx="10" ry="14"/><path d="M2 91 Q4 49 18 51 Q30 50 31 91 M23 91 Q23 52 37 52 Q49 54 51 91"/></g><path d="M10 31 h5 M32 31 h5 M12 42 q5 ${i*3} 10 0 M30 43 q5 ${i*3} 10 0" stroke="#37342e" fill="none"/></g>`;}}else body+=ink(56,99,"Не переснимать.",22);}
+if(id==="duck"){body=paper(48,33,224,151)+`<path d="M48 108 H272" stroke="#c3a778" stroke-dasharray="3 4"/>`+(back?ink(65,95,"Он старался.",22):duck+ink(64,171,"Не смейся.",17));}
+if(id==="tickets"){for(let i=0;i<2;i++){body+=`<g transform="translate(${35+i*16} ${40+i*65}) rotate(${i?4:-5} 120 28)">`+paper(0,0,240,57)+`<path d="M42 3 v51 M199 3 v51" stroke="#9e8059" stroke-dasharray="3 3"/>`+(back?ink(52,35,i?"Помню лестницу":"Не помню фильм",15):`<text x="54" y="23" font-size="12" fill="#68472d" letter-spacing="2">КИНОТЕАТР</text><text x="55" y="43" font-size="13" fill="#68472d">Ряд 4 · Место ${i+7}</text>`)+`</g>`;}}
+if(id==="postcard"){body=paper(25,34,270,146);if(back){body+=`<path d="M175 45 v120 M188 109 h90 M188 124 h90 M188 139 h90" stroke="#a48b6a"/><rect x="250" y="44" width="32" height="39" fill="#b9a67c" stroke="#8c785a" stroke-dasharray="2 2"/>`+ink(36,80,"С тобой — хоть",15)+ink(36,104,"в незнакомый город",14);}else{body+=`<rect x="33" y="42" width="254" height="130" fill="#b3b8a7"/><path d="M33 115 Q110 97 185 113 T287 110 V172 H33Z" fill="#788e90"/>`;for(let i=0;i<9;i++){let x=36+i*21,y=75+(i*17%23);body+=`<rect x="${x}" y="${y}" width="20" height="${116-y}" fill="#b29a7a" stroke="#796a56"/><path d="M${x-1} ${y} l11 -9 11 9Z" fill="#826d58"/>`;}body+=`<path d="M33 137 Q155 128 287 146" stroke="#d4c6a4" stroke-width="3" fill="none"/>`;}}
+if(id==="bookmark"){body=`<path d="M151 28 Q125 0 141 0 Q168 3 163 29" fill="#783a40"/>`+paper(128,24,64,160)+`<path d="M136 35 h48 v137 h-48Z" fill="none" stroke="#b29461"/>`+(back?ink(136,76,"Суббота",12)+`<g stroke="#40506a" fill="none"><path d="M141 110 h27 q0 20 -14 20 t-13 -20 M168 113 q16 -3 9 10 h-10"/></g>`:ink(146,105,"❧",25));}
+if(id==="crossword"){body=paper(60,18,200,182);for(let r=0;r<8;r++)for(let c=0;c<8;c++)body+=`<rect x="${75+c*21}" y="${28+r*20}" width="20" height="19" fill="${c===3?"#c8ad7b":"#e6d3ac"}" stroke="#a68a62"/>`;}
+return `<svg viewBox="0 0 320 210" role="img" aria-label="Иллюстрация находки"><defs><linearGradient id="objPaper" x2="1" y2="1"><stop stop-color="#f0e2c2"/><stop offset="1" stop-color="#c6a77a"/></linearGradient></defs>${body}</svg>`;
+}
+function showArtifact(id){
+const a=artifacts[id],box=$("artifactDetail");box.replaceChildren();box.classList.remove("hidden");
+const label=document.createElement("div");label.className="eyebrow";label.textContent=a.subtitle;
+const h=document.createElement("h3");h.textContent=a.title;
+const stage=document.createElement("div");stage.className="object-stage";
+const tools=document.createElement("div");tools.className="object-tools";
+let back=false,zoom=false;
+function draw(){stage.innerHTML=objectArt(id,back,0);stage.classList.toggle("zoom",zoom)}
+function control(t,fn){const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=fn;tools.append(b);return b}
+const flip=control("Перевернуть ↻",()=>{back=!back;flip.textContent=back?"Лицевая сторона ↻":"Перевернуть ↻";draw()});
+const mag=control("Приблизить +",()=>{zoom=!zoom;mag.textContent=zoom?"Отдалить −":"Приблизить +";draw()});
+if(id==="crossword")control("Решить кроссворд",()=>overlay("crosswordOverlay"));
+const p=document.createElement("p");p.textContent=a.description;box.append(label,h,stage,tools,p);draw();
+}
+
 function discover(id){if(id!=="crossword"){found.add(id);save()}renderArtifacts();overlay("artifactsOverlay");showArtifact(id);if(id==="crossword")setTimeout(()=>overlay("crosswordOverlay"),250)}
 function renderContents(){const list=$("contentsList");list.replaceChildren();chapters.forEach((c,i)=>{const b=document.createElement("button");b.className="contents-item"+(i===current?" active":"");const s=document.createElement("span");s.textContent=c.part;const sm=document.createElement("small");sm.textContent=c.title;b.append(s,sm);b.addEventListener("click",()=>{closeOverlays();go(i)});list.append(b)})}
 function openReader(){$("cover").classList.add("hidden");$("reader").classList.remove("hidden");go(0)}
