@@ -128,20 +128,8 @@ const marginalLayers = {"first":{
 "Увидеть друг друга":"Кроссворд я придумал не сразу. Хотел оставить тебе что-то, что можно разгадать в своём темпе. И чтобы самое важное слово не пришлось произносить вслух.",
 "Продолжение":"Наверное, поэтому я и храню эту книгу. Она напоминает, что второй шанс — не возвращение к прежнему, а начало чего-то другого."
 }};
-const marginalOrder = {
-"Дождь между полками":["second","first"],
-"Ещё немного времени":["first","second"],
-"Теперь мы":["second","first"],
-"Маленькие привычки":["first","second"],
-"Первое непонимание":["second","first"],
-"Немного ближе":["first","second"],
-"Разные двери":["second","first"],
-"Увидеть друг друга":["second","first"],
-"Продолжение":["first","second"]
-};
 function showMarginal(c){
-const order=marginalOrder[c.title]||["first","second"];
-order.forEach((reader,index)=>{
+["first","second"].forEach((reader,index)=>{
 const entry=marginalLayers[reader][c.title];
 if(!entry)return;
 const holder=document.createElement("aside");
